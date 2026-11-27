@@ -315,6 +315,21 @@ export function reciprocalRankFusion(runs, options = {}) {
   return out;
 }
 
+/* Read a document-keyed value without consulting Object.prototype. Map-like
+ * containers use only their own keyed entries; plain objects use own
+ * properties only, so corpus ids such as "__proto__" and "constructor" are
+ * ordinary data rather than prototype traps. */
+function valueForId(container, id, fallback) {
+  if (container && typeof container.get === "function") {
+    const value = container.get(id);
+    return value === undefined ? fallback : value;
+  }
+  if (container && typeof container === "object" && Object.prototype.hasOwnProperty.call(container, id)) {
+    return container[id];
+  }
+  return fallback;
+}
+
 /* ------------------------------------------------------------------ *
  * Citation graph and personalized PageRank
  * ------------------------------------------------------------------ */
@@ -358,7 +373,7 @@ export function personalizedPageRank(graph, seed, options = {}) {
   const ids = [...graph.ids];
   let totalSeed = 0;
   for (const id of ids) {
-    const mass = seed.get?.(id) ?? seed[id] ?? 0;
+    const mass = valueForId(seed, id, 0);
     if (!(typeof mass === "number") || !Number.isFinite(mass) || mass < 0) {
       throw new RangeError("seed must not contain negative or non-finite mass");
     }
@@ -374,7 +389,7 @@ export function personalizedPageRank(graph, seed, options = {}) {
   for (const id of ids) rank.set(id, 0);
   const teleport = new Map();
   for (const id of ids) {
-    const mass = seed.get?.(id) ?? seed[id] ?? 0;
+    const mass = valueForId(seed, id, 0);
     teleport.set(id, mass / totalSeed);
   }
 
@@ -574,7 +589,7 @@ export function abstentionScore(fusedRun, claim, bodiesById, options = {}) {
   const spanScores = [];
   const candidates = fusedRun.slice(0, Math.min(2, fusedRun.length));
   for (const entry of candidates) {
-    const body = bodiesById.get?.(entry.id) ?? bodiesById[entry.id] ?? "";
+    const body = valueForId(bodiesById, entry.id, "");
     const faithfulnessResult = faithfulness(claim, body, options);
     spanScores.push(faithfulnessResult.score);
   }

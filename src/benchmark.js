@@ -124,13 +124,16 @@ function mean(values) {
  * documents would be excluded, and the built in collection has none.
  */
 export function aggregateMetrics(perQuery) {
+  // recallAtK reports null when a query has no relevant documents. Those
+  // queries are outside the retrieval metrics rather than silent zeros.
+  const included = perQuery.filter((q) => q.recallAt1 !== null);
   return {
-    mrr: mean(perQuery.map((q) => q.mrr)),
-    ndcgAt10: mean(perQuery.map((q) => q.ndcgAt10)),
-    recallAt1: mean(perQuery.map((q) => q.recallAt1)),
-    recallAt5: mean(perQuery.map((q) => q.recallAt5)),
-    recallAt10: mean(perQuery.map((q) => q.recallAt10)),
-    queryCount: perQuery.length
+    mrr: mean(included.map((q) => q.mrr)),
+    ndcgAt10: mean(included.map((q) => q.ndcgAt10)),
+    recallAt1: mean(included.map((q) => q.recallAt1)),
+    recallAt5: mean(included.map((q) => q.recallAt5)),
+    recallAt10: mean(included.map((q) => q.recallAt10)),
+    queryCount: included.length
   };
 }
 

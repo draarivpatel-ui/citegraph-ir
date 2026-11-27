@@ -97,7 +97,13 @@ export function attributeRunEvidence(run, claim, bodiesById, idf, options = {}) 
   const limit = Math.max(1, Math.floor(options.topN ?? 4));
   const perDocument = [];
   for (const entry of run.slice(0, limit)) {
-    const body = bodiesById.get?.(entry.id) ?? bodiesById[entry.id] ?? "";
+    let body = "";
+    if (bodiesById && typeof bodiesById.get === "function") {
+      body = bodiesById.get(entry.id) ?? "";
+    } else if (bodiesById && typeof bodiesById === "object" &&
+        Object.prototype.hasOwnProperty.call(bodiesById, entry.id)) {
+      body = bodiesById[entry.id];
+    }
     perDocument.push({
       docId: entry.id,
       rank: entry.rank,

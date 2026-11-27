@@ -153,6 +153,18 @@ test("aggregateMetrics is the mean of the per-query rows", () => {
   assert.equal(out.queryCount, 2);
 });
 
+
+test("aggregateMetrics excludes queries whose empty pool makes recall undefined", () => {
+  const rows = [
+    { mrr: 1, canonRr: 1, recallAt1: 1, recallAt5: 1, recallAt10: 1, ndcgAt10: 1 },
+    { mrr: 0, canonRr: 0, recallAt1: null, recallAt5: null, recallAt10: null, ndcgAt10: 0 }
+  ];
+  const out = aggregateMetrics(rows);
+  assert.equal(out.queryCount, 1);
+  assert.equal(out.mrr, 1);
+  assert.equal(out.recallAt1, 1);
+});
+
 test("aggregateMetrics of an empty list is all zeros", () => {
   const out = aggregateMetrics([]);
   for (const value of Object.values(out)) assert.equal(value, 0);

@@ -18,7 +18,8 @@ import {
   ndcgAtK,
   charNGrams,
   splitSentences,
-  faithfulness
+  faithfulness,
+  abstentionScore
 } from "../src/ir_engine.js";
 import { queryFingerprint, compareRuns } from "../src/provenance.js";
 import { runQuery, queryMetrics, buildEngine } from "../src/benchmark.js";
@@ -79,6 +80,35 @@ test("personalizedPageRank rejects negative or non-finite seed mass", () => {
   assert.throws(() => personalizedPageRank(graph, { a: 0.5, b: -0.4 }), RangeError);
   const rank = personalizedPageRank(graph, { a: 0.5, b: 0.5 });
   for (const value of rank.values()) assert.ok(value >= 0 && value <= 1);
+});
+
+
+test("prototype-named document ids are ordinary ids in PageRank and evidence lookup", () => {
+  const docs = [
+    { id: "__proto__", title: "alpha", body: "alpha evidence", refs: ["constructor"] },
+    { id: "constructor", title: "beta", body: "beta evidence", refs: [] },
+    { id: "prototype", title: "gamma", body: "gamma evidence", refs: [] }
+  ];
+  const protoIndex = buildIndex(docs);
+  const protoGraph = buildCitationGraph(protoIndex);
+  for (const seed of [
+    new Map([["__proto__", 1]]),
+    JSON.parse('{"__proto__":1}'),
+    JSON.parse('{"constructor":1}'),
+    JSON.parse('{"prototype":1}')
+  ]) {
+    const ranks = personalizedPageRank(protoGraph, seed);
+    let total = 0;
+    for (const value of ranks.values()) total += value;
+    assert.ok(Math.abs(total - 1) < 1e-9);
+  }
+  const fused = [
+    { id: "constructor", score: 0.03, rank: 1 },
+    { id: "__proto__", score: 0.02, rank: 2 }
+  ];
+  const bodies = JSON.parse('{"constructor":"constructor evidence","__proto__":"alpha evidence"}');
+  const score = abstentionScore(fused, "constructor evidence", bodies);
+  assert.ok(score > 0, "own constructor key must be read as a document body");
 });
 
 /* ------------------------------------------------------------------ *
