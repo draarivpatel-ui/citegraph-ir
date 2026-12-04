@@ -113,10 +113,10 @@ h3 { font-size: 15px; font-weight: 600; margin: 0 0 5px; }
   padding: 14px 24px; border-bottom: 1px solid var(--rule);
   background: var(--surface-1); position: sticky; top: 0; z-index: 5;
 }
-.brand { font-weight: 640; letter-spacing: -0.01em; font-size: 15px; color: var(--text-primary); text-decoration: none; margin-right: auto; }
+.brand { font-weight: 640; letter-spacing: -0.01em; font-size: 15px; color: var(--text-primary); text-decoration: none; margin-right: auto; display: inline-flex; align-items: center; min-height: 24px; }
 .brand:hover { text-decoration: underline; }
 .nav { display: flex; gap: 16px; font-size: 13px; }
-.nav a { color: var(--text-secondary); text-decoration: none; }
+.nav a { color: var(--text-secondary); text-decoration: none; display: inline-flex; align-items: center; min-height: 24px; }
 .nav a:hover { color: var(--text-primary); text-decoration: underline; }
 .nav a[aria-current="page"] { color: var(--text-primary); font-weight: 600; }
 .theme-toggle {
@@ -134,7 +134,8 @@ h3 { font-size: 15px; font-weight: 600; margin: 0 0 5px; }
   display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
   font-size: 13px; color: var(--text-muted);
 }
-.foot a { color: var(--text-secondary); }
+.foot a { color: var(--text-secondary); display: inline-flex; align-items: center; min-height: 24px; }
+input[type="range"] { min-height: 24px; }
 
 /* panels ------------------------------------------------------------- */
 .panel {
@@ -150,7 +151,7 @@ h3 { font-size: 15px; font-weight: 600; margin: 0 0 5px; }
 .ask-label { display: block; font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
 .ask-row { display: flex; gap: 10px; }
 .ask-row input {
-  flex: 1 1 auto; min-width: 0; font: inherit; font-size: 15px;
+  flex: 1 1 auto; min-width: 0; font: inherit; font-size: 16px;
   color: var(--text-primary); background: var(--surface-0);
   border: 1px solid var(--rule-strong); border-radius: 8px; padding: 9px 12px;
 }
