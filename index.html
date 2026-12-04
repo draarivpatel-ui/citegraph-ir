@@ -80,6 +80,7 @@
 <main class="wrap" id="main">
   <div class="hero">
     <h1>Hybrid retrieval with an honest refusal<span class="ver">v1.0.0</span></h1>
+    <p class="problem-framing">Scientific search demos often look precise until a question outside the collection forces a choice between grounded evidence and honest refusal.</p>
     <p class="lede">
       A <strong>zero-dependency</strong> retrofit benchmark workbench. Okapi BM25 and character
       n-gram TF-IDF rank a 40-document scientific citation collection, Reciprocal Rank Fusion merges
@@ -88,6 +89,31 @@
       calibration, ECE and AUROC of that decision are all reported rather than assumed.
     </p>
   </div>
+
+  <section class="judge-demo panel" aria-labelledby="judge-demo-title">
+    <div class="judge-demo-copy">
+      <h2 id="judge-demo-title">Judge proof in one click</h2>
+      <p class="hint">The demo reruns the bundled engine on one answerable question and one out of collection question, then compares the live decisions with calibration over all 41 evaluation queries.</p>
+      <div class="judge-actions">
+        <button class="judge-demo-button" id="judge-demo-run" type="button">Run 30s Judge Demo</button>
+        <span class="judge-status" id="judge-demo-status" aria-live="polite">Ready: BM25, fusion, PageRank, evidence coverage and abstention will rerun live.</span>
+      </div>
+    </div>
+    <article class="judge-proof" id="judge-proof" aria-labelledby="judge-proof-title" aria-live="polite" hidden>
+      <div class="judge-proof-head">
+        <span class="badge" id="judge-badge">WAIT</span>
+        <h3 id="judge-proof-title">Citation grounding versus abstention</h3>
+      </div>
+      <p class="judge-verdict" id="judge-verdict"></p>
+      <dl class="proof-grid">
+        <div><dt>Grounded answer</dt><dd id="judge-answer-proof">pending</dd></div>
+        <div><dt>Out of collection</dt><dd id="judge-refusal-proof">pending</dd></div>
+        <div><dt>Ranking path</dt><dd id="judge-rank-proof">pending</dd></div>
+        <div><dt>Calibration</dt><dd id="judge-calibration-proof">pending</dd></div>
+      </dl>
+      <p class="proof-evidence" id="judge-evidence"></p>
+    </article>
+  </section>
 
   <section aria-labelledby="kpi-head">
     <h2 id="kpi-head">Headline metrics</h2>
@@ -300,5 +326,6 @@
     }
   }
 </script>
+<script type="module" src="./src/home_demo.js"></script>
 </body>
 </html>

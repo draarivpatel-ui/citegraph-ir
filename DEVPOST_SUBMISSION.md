@@ -27,6 +27,8 @@ CiteGraph-IR bundles a 40-document scientific citation collection and 41 hand-ju
 
 The browser workbench has four linked pages: a summary dashboard, an interactive retrieval lab, a calibration sweep, and a cascade lab. The cascade lab treats citations as support structure, detects circular rings with exact strongly connected components, simulates retractions, counts independent support chains, and exports a checksummed audit report as JSON, CSV, or Markdown.
 
+The summary page now opens with a 1-click **Run 30s Judge Demo** button. It reruns the real BM25, fusion and personalized PageRank pipeline on a bundled answerable question and an out of collection question, then shows a live proof card with citation-grounded evidence coverage, the abstention decision, the rank path and ECE/AUROC calibration over all 41 evaluation queries.
+
 ## How we built it
 
 The engine is plain JavaScript ES modules with no runtime dependencies. The same modules power the browser pages, the Node test suite, and the report projection used by the Python command line driver. The interface is static HTML, SVG, and CSS, with a strict content security policy and no remote runtime assets. SHA-256, canonical JSON serialization, URL hash bookmarking, spreadsheet-safe CSV escaping, and a DOM-shimmed browser test harness are implemented in the repository.
