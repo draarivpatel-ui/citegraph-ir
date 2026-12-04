@@ -32,6 +32,10 @@ No runtime dependency, no build step, no CDN. The engine is plain ES modules
 that run both under `node --test` and in the browser, so the dashboard and the
 test suite compute the same numbers.
 
+**Live demo:** [https://aariv.xyz/citegraph-ir/](https://aariv.xyz/citegraph-ir/)
+
+**Submission guide:** [DEVPOST_SUBMISSION.md](DEVPOST_SUBMISSION.md)
+
 ## The pipeline
 
 | Stage | What it is |
@@ -102,6 +106,17 @@ absolute terms. AUROC only needs the ordering of the scores to be right, which
 is why it is 0.9889 while ECE is 0.71. The sweep page reports both so the
 operating point is chosen with both facts in view.
 
+## Quick start
+
+No package install is needed. The project has no runtime or test dependencies
+beyond Node.js 18 or newer and Python 3.
+
+```sh
+npm test                              # the full unit, invariant, regression and UI suite
+python3 -m http.server 8000           # serve the dashboard locally
+# then open http://localhost:8000/
+```
+
 ## Running it
 
 ```sh
@@ -120,12 +135,7 @@ node src/report_entry.js              # the same report straight to stdout
 The VM module flag is needed by one test helper that runs the browser scripts
 against a small DOM shim. The CLI needs no flag and no package install.
 
-The dashboard needs a static server, because it loads the engine as ES modules:
-
-```sh
-python3 -m http.server 8000
-# then open http://localhost:8000/
-```
+The dashboard loads the engine as ES modules, so use the static server command above rather than opening the HTML file directly.
 
 | Page | What it shows |
 | --- | --- |
