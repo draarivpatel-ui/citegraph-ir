@@ -14,7 +14,6 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { repoRoot } from "./helpers/dom.js";
-import { fileURLToPath, pathToFileURL } from "node:url";
 
 const PAGES = ["index.html", "lab/index.html", "sweep/index.html", "cascade/index.html"];
 
@@ -55,6 +54,8 @@ for (const rel of PAGES) {
     for (const name of ["style-src", "img-src", "font-src", "connect-src"]) {
       assert.ok(directives.has(name), `${name} is declared`);
     }
+    assert.equal(directives.has("frame-ancestors"), false,
+      "frame-ancestors is ignored inside a meta CSP and must not give a false sense of protection");
   });
 
   test(`CSP ${rel}: the declared sha256 matches every inline script byte for byte`, () => {
@@ -80,12 +81,14 @@ test("CSP regression: the query count KPI reports the whole evaluation set", () 
   assert.ok(source.includes("report.evaluationQueries"), "the KPI must count answerable plus refused questions");
 });
 
-test("CSP regression: every page links a favicon that exists on disk", () => {
+test("CSP regression: every page embeds its favicon as a local data URL", () => {
   for (const rel of PAGES) {
     const source = read(rel);
     const m = source.match(/<link rel="icon" type="image\/svg\+xml" href="([^"]+)">/);
     assert.ok(m, `${rel} has no svg favicon link`);
-    const target = fileURLToPath(new URL(m[1], pathToFileURL(path.join(repoRoot, rel))));
-    assert.ok(fs.existsSync(target), `${rel} favicon ${m[1]} does not resolve to a file`);
+    const data = m[1].match(/^data:image\/svg\+xml;base64,([A-Za-z0-9+/=]+)$/);
+    assert.ok(data, `${rel} favicon must be embedded so no favicon request can 404`);
+    assert.ok(Buffer.from(data[1], "base64").toString("utf8").includes("<svg"),
+      `${rel} favicon data decodes to svg markup`);
   }
 });

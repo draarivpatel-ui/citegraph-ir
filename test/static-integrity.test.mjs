@@ -38,4 +38,20 @@ test('static accessibility and print integrity', () => {
   assert.match(printCss, /max-height:\s*none !important/, 'print keeps scrollable content unclipped');
   assert.match(printCss, /overflow:\s*visible !important/, 'print makes clipped overflow visible');
 
+  const index = read('index.html');
+  assert.match(index, /<button\b(?=[^>]*id=["']judge-demo-run["'])(?=[^>]*type=["']button["'])[^>]*>/i,
+    'the 30s judge demo button stays type=button outside any form submission path');
+  assert.match(index, /<article\b(?=[^>]*id=["']judge-proof["'])(?=[^>]*aria-live=["']polite["'])[^>]*>/i,
+    'the judge proof card stays aria-live polite');
+
+  const shell = read('shell.css');
+  assert.match(shell, /\.ask-row input \{[\s\S]*?min-width:\s*0/,
+    'the search input can shrink inside narrow mobile rows');
+  assert.match(shell, /\.tbl-scroll \{ overflow-x:\s*auto/,
+    'wide benchmark tables stay inside a horizontal scroll container');
+  assert.match(shell, /\.judge-proof \{[\s\S]*?min-width:\s*min\(100%, 290px\)/,
+    'the judge proof card can shrink below its desktop width');
+  assert.match(shell, /@media \(max-width: 760px\) \{\s*\.judge-demo \{ flex-direction: column; \}\s*\.judge-proof \{ flex: none; width: 100%; \}\s*\}/,
+    'the judge demo stacks instead of forcing mobile horizontal overflow');
+
 });
